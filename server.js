@@ -424,6 +424,43 @@ app.get("/api/extension-emails", async (req, res) => {
   }
 });
 
+// ============== GET CALLS BY EMAIL ==============
+// Supports query param: GET /api/calls?email=agent@example.com
+// Supports route param: GET /api/calls/agent@example.com
+app.get(["/api/calls", "/api/calls/:email"], async (req, res) => {
+  try {
+    const email = req.params.email || req.query.email;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required. Example: /api/calls?email=agent@example.com or /api/calls/agent@example.com",
+      });
+    }
+
+    const cleanEmail = email.trim();
+
+    const calls = await Call.find({
+      responderEmail: { $regex: new RegExp(`^${cleanEmail}$`, "i") },
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.status(200).json({
+      success: true,
+      email: cleanEmail,
+      count: calls.length,
+      data: calls,
+    });
+  } catch (error) {
+    console.error("❌ Error fetching calls by email:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error fetching call information",
+    });
+  }
+});
+
 
 
 app.post("/api/update-call-duration", async (req, res) => {
@@ -737,6 +774,7 @@ app.get("/", (req, res) => {
       { method: "GET", path: "/api/test", desc: "Test API & sample payloads" },
       { method: "GET", path: "/api/status", desc: "Server status" },
       { method: "GET", path: "/api/extension-emails", desc: "Today's extensions" },
+      { method: "GET", path: "/api/calls?email=...", desc: "Get call records by email" },
       { method: "POST", path: "/api/trigger-popup", desc: "Trigger CTI popup" },
       { method: "POST", path: "/api/update-call-duration", desc: "Update call duration" },
       { method: "POST", path: "/api/extensions", desc: "Register extension" },
