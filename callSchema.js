@@ -11,9 +11,11 @@ const CallSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    responderEmail: {
+    agent: {
       type: String,
       required: true,
+      trim: true,
+      lowercase: true,
     },
     callName: {
       type: String, // optional (example: Incoming Call, Support Call)

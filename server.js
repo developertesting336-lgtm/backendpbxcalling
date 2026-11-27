@@ -284,6 +284,7 @@ app.post("/api/trigger-popup", async (req, res) => {
       language,
       timestamp,
       email,
+      agent
     } = body;
 
     // 🔹 Basic validation
@@ -331,21 +332,21 @@ app.post("/api/trigger-popup", async (req, res) => {
 
 
 
-    console.log(
-      `📢 Triggering popup for: ${caller.number} (${caller.name || "Unknown"})`,
-    );
+    // console.log(
+    //   `📢 Triggering popup for: ${caller.number} (${caller.name || "Unknown"})`,
+    // );
 
 
 
-    // const savedCall = await Call.create({
-    //   callId: callId,
-    //   callerPhone: caller?.number,
-    //   responderEmail: email,
-    //   callName: caller?.name || "Unknown",
-    //   callDuration: 0,
-    //   source: "client",
-    //   startedAt: timestamp ? new Date(timestamp) : new Date(),
-    // });
+    const savedCall = await Call.create({
+      callId: callId,
+      callerPhone: caller?.number,
+      agent: agent || ExtensionEmail || email,
+      callName: caller?.name || "Unknown",
+      callDuration: 0,
+      source: "client",
+      startedAt: timestamp ? new Date(timestamp) : new Date(),
+    });
 
 
     const tickets = await fetchTicketsByPhone(caller?.number);
@@ -360,7 +361,7 @@ app.post("/api/trigger-popup", async (req, res) => {
         name: caller.name || "Unknown",
         source: "client",
         caller_email: caller?.email,
-        email: ExtensionEmail || "",
+        agent: agent || "",
         timestamp: timestamp || new Date().toISOString(),
         queue,
         language,
@@ -377,7 +378,7 @@ app.post("/api/trigger-popup", async (req, res) => {
       message: "Popup triggered successfully",
       clients: clientsCount,
       call_saved: true,
-      // call_db_id: savedCall._id,
+      call_db_id: savedCall._id,
       data: callData,
     });
   } catch (error) {
@@ -441,7 +442,7 @@ app.get(["/api/calls", "/api/calls/:email"], async (req, res) => {
     const cleanEmail = email.trim();
 
     const calls = await Call.find({
-      responderEmail: { $regex: new RegExp(`^${cleanEmail}$`, "i") },
+      agent: { $regex: new RegExp(`^${cleanEmail}$`, "i") },
     })
       .sort({ createdAt: -1 })
       .lean();
@@ -479,7 +480,7 @@ app.post("/api/update-call-duration", async (req, res) => {
     const updatedCall = await Call.findOneAndUpdate(
       {
         callId: callId,
-        responderEmail: email,
+        agent: email,
       },
       {
         callDuration: callDuration,
