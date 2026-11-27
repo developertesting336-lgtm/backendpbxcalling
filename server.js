@@ -371,8 +371,6 @@ app.post("/api/trigger-popup", async (req, res) => {
     };
     const clientsCount = broadcastToFreshdesk(callData);
 
-    // createFreshdeskTicket(body);
-
     res.json({
       success: true,
       message: "Popup triggered successfully",
