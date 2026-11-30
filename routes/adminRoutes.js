@@ -1,17 +1,18 @@
 const express = require("express");
 const router = express.Router();
 const adminController = require("../controllers/adminController");
-const { authenticateToken, requireAdmin } = require("../middleware/authMiddleware");
+const { authenticateToken, requireAdmin, requireSelfOrAdmin } = require("../middleware/authMiddleware");
 
-// All admin routes require valid authentication & admin role
+// All routes require valid authentication
 router.use(authenticateToken);
-router.use(requireAdmin);
 
-// Admin Agent Management Endpoints
-router.get("/agents", adminController.getAllAgents);
-router.post("/agents", adminController.createAgent);
-router.put("/agents/:id/extension", adminController.updateAgentExtension);
-router.put("/agents/:id/password", adminController.resetAgentPassword);
-router.delete("/agents/:id", adminController.deleteAgent);
+// Admin-only management endpoints
+router.get("/agents", requireAdmin, adminController.getAllAgents);
+router.post("/agents", requireAdmin, adminController.createAgent);
+router.put("/agents/:id/password", requireAdmin, adminController.resetAgentPassword);
+router.delete("/agents/:id", requireAdmin, adminController.deleteAgent);
+
+// Only that agent themselves OR an admin can update this extension
+router.put("/agents/:id/extension", requireSelfOrAdmin, adminController.updateAgentExtension);
 
 module.exports = router;

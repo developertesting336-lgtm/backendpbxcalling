@@ -8,11 +8,14 @@
 </head>
 <body>
   <script>
-    if (getToken()) {
-      window.location.replace("/dashboard.html");
-    } else {
-      window.location.replace("/login.html");
-    }
+    (async () => {
+      const user = await checkAuth();
+      if (user) {
+        window.location.replace("/dashboard.html");
+      } else {
+        window.location.replace("/login.html");
+      }
+    })();
   </script>
 </body>
 </html>

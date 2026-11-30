@@ -24,8 +24,16 @@ const {
 
 const app = express();
 app.use(morgan("combined"));
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+
+// Cookie parser middleware (with graceful fallback if not yet installed)
+try {
+  const cookieParser = require("cookie-parser");
+  app.use(cookieParser());
+} catch (e) {
+  // authMiddleware includes a fallback raw cookie parser
+}
 
 // Serve Frontend Static Files
 app.use(express.static(path.join(__dirname, "public")));

@@ -7,17 +7,50 @@ try {
   // handled dynamically
 }
 
-// 🔹 GET ALL AGENTS
+// Helper to escape regex special characters
+function escapeRegex(text) {
+  return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+}
+
+// 🔹 GET ALL AGENTS (With Server-Side Search & Pagination)
 async function getAllAgents(req, res) {
   try {
-    const agents = await Agent.find()
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
+    const search = (req.query.search || "").trim();
+
+    const query = {};
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), "i");
+      query.$or = [
+        { name: regex },
+        { email: regex },
+        { extension: regex },
+        { role: regex },
+      ];
+    }
+
+    const total = await Agent.countDocuments(query);
+    const totalPages = Math.ceil(total / limit) || 1;
+
+    const agents = await Agent.find(query)
       .select("-password")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit);
 
     res.status(200).json({
       success: true,
       count: agents.length,
       data: agents,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasPrev: page > 1,
+        hasNext: page < totalPages,
+      },
     });
   } catch (error) {
     console.error("Admin fetch agents error:", error);
@@ -167,9 +200,22 @@ async function resetAgentPassword(req, res) {
       });
     }
 
+    const isSelf = String(req.user.id) === String(id);
+    if (isSelf) {
+      res.clearCookie("token", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+      });
+    }
+
     res.status(200).json({
       success: true,
-      message: "Password reset successfully.",
+      message: isSelf
+        ? "Your password was updated. Please log in again."
+        : "Password reset successfully.",
+      requireRelogin: isSelf,
     });
   } catch (error) {
     console.error("Admin reset password error:", error);

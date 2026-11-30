@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - CTI Portal</title>
+  <title>Dashboard - Freshworks PBX CTI Portal</title>
   <link rel="stylesheet" href="/css/styles.css">
   <script src="/js/auth.js"></script>
 </head>
@@ -11,14 +11,36 @@
   <!-- Navigation -->
   <nav class="navbar">
     <div class="nav-brand">
-      <span>📞</span> Freshworks PBX CTI Portal
+      <div class="brand-icon-box">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+      </div>
+      <span>Freshworks PBX CTI Portal</span>
     </div>
     <div class="nav-user">
-      <div class="user-badge">
-        <span id="nav-user-name" style="font-weight: 600;">Loading...</span>
-        <span id="nav-user-role" class="badge">...</span>
+      <div class="user-profile-widget">
+        <div class="user-avatar" id="nav-user-avatar">?</div>
+        <div class="user-details">
+          <span class="name" id="nav-user-name">Loading...</span>
+          <span id="nav-user-role" class="badge">...</span>
+        </div>
       </div>
-      <button onclick="logout()" class="btn btn-outline btn-sm">Log Out</button>
+      <button onclick="openModal('change-my-pwd-modal')" class="btn btn-outline btn-sm" title="Change My Password">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2l-2 2m-1.5 1.5L14 9l-1.5-1.5-2 2 1.5 1.5-4 4-2-2L2 17l4 4 4-4-2-2 4-4 1.5 1.5 2-2L14 9l3.5-3.5L21 2z"></path>
+          <circle cx="16.5" cy="7.5" r="1.5"></circle>
+        </svg>
+        Password
+      </button>
+      <button onclick="logout()" class="btn btn-outline btn-sm">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        Log Out
+      </button>
     </div>
   </nav>
 
@@ -32,22 +54,43 @@
     <!-- Agent Section: Extension Card -->
     <div class="card">
       <div class="card-header">
-        <h3>My CTI Extension</h3>
+        <div class="card-title-group">
+          <svg class="icon icon-lg" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <h3>My CTI Extension</h3>
+        </div>
       </div>
       <div class="card-body">
-        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 0.95rem;">
-          Assign your phone extension so incoming PBX calls route to your Freshdesk CTI widget.
-        </p>
+        <div class="extension-container">
+          <p style="color: var(--text-muted); font-size: 0.95rem;">
+            Assign your phone extension so incoming PBX calls route directly to your Freshdesk CTI widget.
+          </p>
 
-        <form id="my-extension-form" class="extension-box">
-          <input type="text" id="my-extension-input" class="form-control" placeholder="e.g. 1006" required>
-          <button type="submit" id="save-extension-btn" class="btn btn-primary" style="white-space: nowrap;">
-            Save Extension
-          </button>
-        </form>
+          <form id="my-extension-form" class="extension-form-group">
+            <div class="input-icon-wrapper">
+              <svg class="field-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="9" x2="20" y2="9"></line>
+                <line x1="4" y1="15" x2="20" y2="15"></line>
+                <line x1="10" y1="3" x2="8" y2="21"></line>
+                <line x1="16" y1="3" x2="14" y2="21"></line>
+              </svg>
+              <input type="text" id="my-extension-input" class="form-control" placeholder="e.g. 1006" required>
+            </div>
+            <button type="submit" id="save-extension-btn" class="btn btn-primary">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Save Extension
+            </button>
+          </form>
 
-        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
-          Current Assigned Extension: <strong id="current-extension-text" style="color: var(--primary);">Not set</strong>
+          <div class="extension-status-indicator">
+            <span class="status-dot inactive" id="extension-status-dot"></span>
+            Current Assigned Extension:
+            <strong id="current-extension-text" style="color: var(--primary); font-weight: 700;">Not set</strong>
+          </div>
         </div>
       </div>
     </div>
@@ -55,17 +98,42 @@
     <!-- Admin Section: Agents Management Table (Hidden for standard agents) -->
     <div id="admin-section" class="card" style="display: none;">
       <div class="card-header">
-        <div>
+        <div class="card-title-group">
+          <svg class="icon icon-lg" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
           <h3>Agents Management</h3>
-          <span style="font-size: 0.85rem; color: var(--text-muted);" id="agents-count-text">0 agents registered</span>
+          <span class="count-pill" id="agents-count-badge">0 agents</span>
         </div>
-        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-          <input type="text" id="agent-search-input" class="form-control search-wrapper" placeholder="🔍 Search name or email...">
+
+        <div class="card-header-actions">
+          <div class="search-box-wrapper">
+            <svg class="search-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="agent-search-input" class="form-control" placeholder="Search name, email, ext...">
+            <button type="button" id="search-clear-btn" class="search-clear-btn" title="Clear search">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
           <button onclick="openModal('add-agent-modal')" class="btn btn-primary btn-sm">
-            + Add New Agent
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add New Agent
           </button>
         </div>
       </div>
+
       <div class="card-body" style="padding: 0;">
         <div class="table-responsive">
           <table>
@@ -76,17 +144,27 @@
                 <th>Role</th>
                 <th>Extension</th>
                 <th>Created</th>
-                <th>Actions</th>
+                <th style="text-align: right;">Actions</th>
               </tr>
             </thead>
             <tbody id="agents-table-body">
               <tr>
-                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
                   Loading agents...
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="card-footer" id="pagination-footer">
+        <div class="pagination-info" id="pagination-info-text">
+          Showing 0 to 0 of 0 agents
+        </div>
+        <div class="pagination-controls" id="pagination-buttons">
+          <!-- Buttons dynamically rendered -->
         </div>
       </div>
     </div>
@@ -97,13 +175,18 @@
     <div class="modal-card">
       <div class="modal-header">
         <h4>Create New Agent</h4>
-        <button class="close-btn" onclick="closeModal('add-agent-modal')">&times;</button>
+        <button class="close-btn" onclick="closeModal('add-agent-modal')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <form id="add-agent-form">
         <div class="modal-body">
           <div class="form-group">
             <label for="new-agent-name">Full Name</label>
-            <input type="text" id="new-agent-name" class="form-control" placeholder="Agent Name" required>
+            <input type="text" id="new-agent-name" class="form-control" placeholder="Jane Doe" required>
           </div>
           <div class="form-group">
             <label for="new-agent-email">Email Address</label>
@@ -111,7 +194,19 @@
           </div>
           <div class="form-group">
             <label for="new-agent-password">Password</label>
-            <input type="password" id="new-agent-password" class="form-control" placeholder="Minimum 4 characters" minlength="4" required>
+            <div class="password-input-wrapper">
+              <input type="password" id="new-agent-password" class="form-control" placeholder="Minimum 4 characters" minlength="4" required>
+              <button type="button" class="toggle-password-btn" title="Toggle password visibility">
+                <svg class="icon eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon eye-off-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="form-group">
             <label for="new-agent-role">Role</label>
@@ -138,12 +233,17 @@
     <div class="modal-card">
       <div class="modal-header">
         <h4>Edit Extension</h4>
-        <button class="close-btn" onclick="closeModal('edit-ext-modal')">&times;</button>
+        <button class="close-btn" onclick="closeModal('edit-ext-modal')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <form id="edit-ext-form">
         <input type="hidden" id="edit-ext-agent-id">
         <div class="modal-body">
-          <p style="margin-bottom: 1rem; color: var(--text-muted);">
+          <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.95rem;">
             Update extension for <strong id="edit-ext-agent-name" style="color: var(--dark);"></strong>:
           </p>
           <div class="form-group">
@@ -164,22 +264,115 @@
     <div class="modal-card">
       <div class="modal-header">
         <h4>Reset Password</h4>
-        <button class="close-btn" onclick="closeModal('reset-pwd-modal')">&times;</button>
+        <button class="close-btn" onclick="closeModal('reset-pwd-modal')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <form id="reset-pwd-form">
         <input type="hidden" id="reset-pwd-agent-id">
         <div class="modal-body">
-          <p style="margin-bottom: 1rem; color: var(--text-muted);">
+          <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.95rem;">
             Set a new password for <strong id="reset-pwd-agent-email" style="color: var(--dark);"></strong>:
           </p>
           <div class="form-group">
             <label for="reset-pwd-input">New Password</label>
-            <input type="password" id="reset-pwd-input" class="form-control" placeholder="Minimum 4 characters" minlength="4" required>
+            <div class="password-input-wrapper">
+              <input type="password" id="reset-pwd-input" class="form-control" placeholder="Minimum 4 characters" minlength="4" required>
+              <button type="button" class="toggle-password-btn" title="Toggle password visibility">
+                <svg class="icon eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon eye-off-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" onclick="closeModal('reset-pwd-modal')">Cancel</button>
           <button type="submit" class="btn btn-danger">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Change My Password -->
+  <div id="change-my-pwd-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>Change My Password</h4>
+        <button class="close-btn" onclick="closeModal('change-my-pwd-modal')">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="change-my-pwd-form">
+        <div class="modal-body">
+          <p style="margin-bottom: 1.25rem; color: var(--text-muted); font-size: 0.9rem;">
+            After changing your password, your active session will end and you must <strong>log in again</strong>.
+          </p>
+          <div class="form-group">
+            <label for="my-current-pwd">Current Password</label>
+            <div class="password-input-wrapper">
+              <input type="password" id="my-current-pwd" class="form-control" placeholder="Enter current password" required autocomplete="current-password">
+              <button type="button" class="toggle-password-btn" title="Toggle password visibility">
+                <svg class="icon eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon eye-off-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="my-new-pwd">New Password</label>
+            <div class="password-input-wrapper">
+              <input type="password" id="my-new-pwd" class="form-control" placeholder="Minimum 4 characters" minlength="4" required autocomplete="new-password">
+              <button type="button" class="toggle-password-btn" title="Toggle password visibility">
+                <svg class="icon eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon eye-off-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="my-confirm-pwd">Confirm New Password</label>
+            <div class="password-input-wrapper">
+              <input type="password" id="my-confirm-pwd" class="form-control" placeholder="Re-enter new password" minlength="4" required autocomplete="new-password">
+              <button type="button" class="toggle-password-btn" title="Toggle password visibility">
+                <svg class="icon eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon eye-off-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('change-my-pwd-modal')">Cancel</button>
+          <button type="submit" id="change-my-pwd-submit-btn" class="btn btn-primary">
+            Update & Log In Again
+          </button>
         </div>
       </form>
     </div>
