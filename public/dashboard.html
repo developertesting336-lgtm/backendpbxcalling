@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CTI Portal</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/auth.js"></script>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span>📞</span> Freshworks PBX CTI Portal
+    </div>
+    <div class="nav-user">
+      <div class="user-badge">
+        <span id="nav-user-name" style="font-weight: 600;">Loading...</span>
+        <span id="nav-user-role" class="badge">...</span>
+      </div>
+      <button onclick="logout()" class="btn btn-outline btn-sm">Log Out</button>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    <div class="page-header">
+      <h2 id="welcome-heading">Welcome!</h2>
+      <p>Configure your CTI extension and manage call routing.</p>
+    </div>
+
+    <!-- Agent Section: Extension Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3>My CTI Extension</h3>
+      </div>
+      <div class="card-body">
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem; font-size: 0.95rem;">
+          Assign your phone extension so incoming PBX calls route to your Freshdesk CTI widget.
+        </p>
+
+        <form id="my-extension-form" class="extension-box">
+          <input type="text" id="my-extension-input" class="form-control" placeholder="e.g. 1006" required>
+          <button type="submit" id="save-extension-btn" class="btn btn-primary" style="white-space: nowrap;">
+            Save Extension
+          </button>
+        </form>
+
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+          Current Assigned Extension: <strong id="current-extension-text" style="color: var(--primary);">Not set</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Section: Agents Management Table (Hidden for standard agents) -->
+    <div id="admin-section" class="card" style="display: none;">
+      <div class="card-header">
+        <div>
+          <h3>Agents Management</h3>
+          <span style="font-size: 0.85rem; color: var(--text-muted);" id="agents-count-text">0 agents registered</span>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+          <input type="text" id="agent-search-input" class="form-control search-wrapper" placeholder="🔍 Search name or email...">
+          <button onclick="openModal('add-agent-modal')" class="btn btn-primary btn-sm">
+            + Add New Agent
+          </button>
+        </div>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Extension</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="agents-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                  Loading agents...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal: Add New Agent (Admin) -->
+  <div id="add-agent-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>Create New Agent</h4>
+        <button class="close-btn" onclick="closeModal('add-agent-modal')">&times;</button>
+      </div>
+      <form id="add-agent-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="new-agent-name">Full Name</label>
+            <input type="text" id="new-agent-name" class="form-control" placeholder="Agent Name" required>
+          </div>
+          <div class="form-group">
+            <label for="new-agent-email">Email Address</label>
+            <input type="email" id="new-agent-email" class="form-control" placeholder="agent@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="new-agent-password">Password</label>
+            <input type="password" id="new-agent-password" class="form-control" placeholder="Minimum 4 characters" minlength="4" required>
+          </div>
+          <div class="form-group">
+            <label for="new-agent-role">Role</label>
+            <select id="new-agent-role" class="form-control">
+              <option value="agent" selected>Agent</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-agent-extension">Extension (Optional)</label>
+            <input type="text" id="new-agent-extension" class="form-control" placeholder="e.g. 1007">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('add-agent-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Agent</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Agent Extension (Admin) -->
+  <div id="edit-ext-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>Edit Extension</h4>
+        <button class="close-btn" onclick="closeModal('edit-ext-modal')">&times;</button>
+      </div>
+      <form id="edit-ext-form">
+        <input type="hidden" id="edit-ext-agent-id">
+        <div class="modal-body">
+          <p style="margin-bottom: 1rem; color: var(--text-muted);">
+            Update extension for <strong id="edit-ext-agent-name" style="color: var(--dark);"></strong>:
+          </p>
+          <div class="form-group">
+            <label for="edit-ext-input">Extension Number</label>
+            <input type="text" id="edit-ext-input" class="form-control" placeholder="e.g. 1008" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('edit-ext-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Extension</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Reset Agent Password (Admin) -->
+  <div id="reset-pwd-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h4>Reset Password</h4>
+        <button class="close-btn" onclick="closeModal('reset-pwd-modal')">&times;</button>
+      </div>
+      <form id="reset-pwd-form">
+        <input type="hidden" id="reset-pwd-agent-id">
+        <div class="modal-body">
+          <p style="margin-bottom: 1rem; color: var(--text-muted);">
+            Set a new password for <strong id="reset-pwd-agent-email" style="color: var(--dark);"></strong>:
+          </p>
+          <div class="form-group">
+            <label for="reset-pwd-input">New Password</label>
+            <input type="password" id="reset-pwd-input" class="form-control" placeholder="Minimum 4 characters" minlength="4" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('reset-pwd-modal')">Cancel</button>
+          <button type="submit" class="btn btn-danger">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
