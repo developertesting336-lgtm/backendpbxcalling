@@ -1,81 +1,74 @@
-const Extension = require("../extensionSchema");
+const Agent = require("../agentSchema");
 
-// 🔹 Get All Extensions Created Today
+// 🔹 Get All Agents with Assigned Extensions
 async function getTodayExtensions(req, res) {
   try {
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
-
-    const endOfDay = new Date();
-    endOfDay.setHours(23, 59, 59, 999);
-
-    const extensions = await Extension.find({
-      createdAt: {
-        $gte: startOfDay,
-        $lte: endOfDay,
-      },
+    const agents = await Agent.find({
+      extension: { $exists: true, $ne: "" },
     })
-      .select("extension email createdAt updatedAt")
-      .sort({ createdAt: -1 });
+      .select("name extension email role createdAt updatedAt")
+      .sort({ updatedAt: -1 });
 
     res.status(200).json({
       success: true,
-      count: extensions.length,
-      data: extensions,
+      count: agents.length,
+      data: agents,
     });
   } catch (error) {
-    console.error("❌ Error fetching today's extensions:", error);
+    console.error("❌ Error fetching agent extensions:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to fetch today's extension emails",
+      message: "Failed to fetch agent extension emails",
     });
   }
 }
 
-// 🔹 Register an Extension for Today
+// 🔹 Assign / Update Extension on Agent Schema by Email
 async function createExtension(req, res) {
   try {
     const { email, extension } = req.body;
 
-    if (!email || !extension) {
+    if (!email || !extension || !String(extension).trim()) {
       return res.status(400).json({
         success: false,
         message: "Email and extension are required",
       });
     }
 
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const trimmedExtension = String(extension).trim();
 
-    const endOfDay = new Date();
-    endOfDay.setHours(23, 59, 59, 999);
-
-    // Check if extension already created today
-    const existingToday = await Extension.findOne({
-      extension: String(extension).trim(),
-      createdAt: {
-        $gte: startOfDay,
-        $lte: endOfDay,
-      },
+    // Check if extension is already assigned to a different agent
+    const existingAgent = await Agent.findOne({
+      extension: trimmedExtension,
+      email: { $ne: normalizedEmail },
     });
 
-    if (existingToday) {
+    if (existingAgent) {
       return res.status(409).json({
         success: false,
-        message: "This extension is already used today, Use another Extension",
-        createdAt: existingToday.createdAt,
+        message: "This extension is already assigned to another agent. Use another extension.",
+        assignedTo: existingAgent.email,
       });
     }
 
-    const newExtension = await Extension.create({
-      email: String(email).trim().toLowerCase(),
-      extension: String(extension).trim(),
-    });
+    const updatedAgent = await Agent.findOneAndUpdate(
+      { email: normalizedEmail },
+      { extension: trimmedExtension },
+      { new: true }
+    ).select("-password");
 
-    res.status(201).json({
+    if (!updatedAgent) {
+      return res.status(404).json({
+        success: false,
+        message: `No agent found with email '${normalizedEmail}'`,
+      });
+    }
+
+    res.status(200).json({
       success: true,
       message: "Extension saved successfully",
-      data: newExtension,
+      data: updatedAgent,
     });
   } catch (error) {
     console.error("❌ Error saving extension:", error);

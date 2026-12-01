@@ -3,7 +3,7 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 require("dotenv").config();
 const mongoose = require("mongoose");
 const Call = require("./callSchema");
-const Extension = require("./extensionSchema");
+const Agent = require("./agentSchema");
 
 async function checkDatabase() {
   try {
@@ -16,10 +16,10 @@ async function checkDatabase() {
     console.log("\n--- Collections in Database ---");
     console.log(collections.map((c) => c.name));
 
-    // Fetch extensions
-    const extensions = await Extension.find({}).lean();
-    console.log(`\n--- Extensions Collection (${extensions.length} records) ---`);
-    console.dir(extensions, { depth: null });
+    // Fetch agents
+    const agents = await Agent.find({}).select("-password").lean();
+    console.log(`\n--- Agents Collection (${agents.length} records) ---`);
+    console.dir(agents, { depth: null });
 
     // Fetch calls
     const calls = await Call.find({}).lean();

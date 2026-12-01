@@ -1,5 +1,5 @@
 const Call = require("../callSchema");
-const Extension = require("../extensionSchema");
+const Agent = require("../agentSchema");
 const { broadcastToFreshdesk, freshdeskClients } = require("../services/websocketService");
 const { fetchTicketsByPhone } = require("../services/freshdeskService");
 
@@ -19,50 +19,40 @@ async function triggerPopup(req, res) {
       agent,
     } = body;
 
+    const trimmedExtension = extension ? String(extension).trim() : "";
+
     // Validation
-    if (!caller?.number || !callId) {
+    if (!caller?.number || !callId || !trimmedExtension) {
       return res.status(400).json({
         error: "Missing required fields",
-        required: ["caller.number", "callId"],
+        required: ["caller.number", "callId", "extension"],
         example: {
           event: "ringing",
           direction: "inbound",
           caller: { number: "+16138888888", name: "John Doe" },
           callId: "abc123",
+          extension: "1006",
         },
       });
     }
 
-    // Today's time range
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
+    // Find agent by extension in Agent schema
+    const agentRecord = await Agent.findOne({ extension: trimmedExtension }).select("-password");
 
-    const endOfDay = new Date();
-    endOfDay.setHours(23, 59, 59, 999);
-
-    // Find active extension for today
-    const extensionRecord = await Extension.findOne({
-      extension,
-      createdAt: {
-        $gte: startOfDay,
-        $lte: endOfDay,
-      },
-    });
-
-    if (!extensionRecord) {
+    if (!agentRecord) {
       return res.status(404).json({
         success: false,
-        message: "No active extension found for today",
+        message: `No agent found with extension '${trimmedExtension}'`,
       });
     }
 
-    const ExtensionEmail = extensionRecord.email;
+    const agentEmail = agentRecord.email;
 
     // Save Call in MongoDB
     const savedCall = await Call.create({
       callId: callId,
       callerPhone: caller?.number,
-      agent: agent || ExtensionEmail || email,
+      agent: agent || agentEmail || email,
       callName: caller?.name || "Unknown",
       callDuration: 0,
       source: "client",
@@ -87,13 +77,13 @@ async function triggerPopup(req, res) {
         name: caller.name || "Unknown",
         source: "client",
         caller_email: caller?.email,
-        agent: agent || ExtensionEmail || "",
+        agent: agent || agentEmail || "",
         timestamp: timestamp || new Date().toISOString(),
         queue,
         language,
         tickets: tickets,
       },
-      extension,
+      extension: trimmedExtension,
     };
 
     const clientsCount = broadcastToFreshdesk(callData);
